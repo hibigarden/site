@@ -1,0 +1,16 @@
+export default {
+  "id": "obsidian",
+  "name": "Obsidian plugins",
+  "description": "Run trusted Obsidian plugins.",
+  "apiVersion": 3,
+  "kind": "extension",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "discordId": "1262793452236570667",
+      "displayName": "may"
+    }
+  ],
+  "defaultEnabled": false,
+  "startup": "background"
+}

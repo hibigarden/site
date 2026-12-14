@@ -14,7 +14,7 @@ export const REPOS = [
   "hibigarden/addon-starter",
   "hibigarden/theme-starter",
 ];
-export const SPONSORS = ["nerdsflash"];
+export const SPONSORS = ["nerdsflash", "stuartellis"];
 export const TEAM = [
   { login: "schmayterling", role: "project lead, core, macOS, windows", site: "https://ryanaque.com" },
   { login: "LizAinslie", role: "linux, nix maintainer", site: "https://lizainslie.dev/" },
@@ -73,7 +73,8 @@ export async function fetchPeople({ fetch = globalThis.fetch, token = process.en
       return response.json();
     }),
   );
-  const people = rankPeople(lists);
+  const sponsors = SPONSORS.map((login) => ({ login, contributions: 0, avatar_url: AVATAR_HOST + login }));
+  const people = rankPeople([...lists, sponsors]);
   // ponytail: sharp is only here as an optional dependency of another package; without it avatars keep GitHub's bytes
   const sharp = resize ? await import("sharp").then((m) => m.default, () => null) : null;
   const team = new Set(TEAM.map((t) => t.login.toLowerCase()));

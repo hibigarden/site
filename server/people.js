@@ -14,7 +14,7 @@ export const REPOS = [
   "hibigarden/addon-starter",
   "hibigarden/theme-starter",
 ];
-export const SPONSORS = ["nerdsflash", "stuartellis"];
+export const SPONSORS = ["nerdsflash", "stuartellis", "jadestonedev"];
 export const TEAM = [
   { login: "schmayterling", role: "project lead, core, macOS, windows", site: "https://ryanaque.com" },
   { login: "LizAinslie", role: "linux, nix maintainer", site: "https://lizainslie.dev/" },

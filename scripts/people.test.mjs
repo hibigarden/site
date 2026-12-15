@@ -52,13 +52,16 @@ test("sends the token only to GitHub's api, and fetches each avatar at twice its
   }
   assert.ok(github.calls.some((c) => c.url.endsWith("?v=4&s=96")), "grid avatars at 2 × 48");
   assert.ok(github.calls.some((c) => c.url.endsWith("?v=4&s=176")), "team photos at 2 × 88");
-  assert.equal(people.length, 6);
-  assert.deepEqual(people.slice(0, 2), [
+  assert.equal(people.length, 7);
+  assert.deepEqual(people.slice(0, 3), [
     { login: "nerdsflash", contributions: 1 },
     { login: "stuartellis", contributions: 0 },
+    { login: "jadestonedev", contributions: 0 },
   ]);
   assert.ok(files["stuartellis.png"]);
+  assert.ok(files["jadestonedev.png"]);
   assert.match(renderPeople({ people, avatars }), /title="stuartellis".*class="sponsor-heart"/);
+  assert.match(renderPeople({ people, avatars }), /title="jadestonedev".*class="sponsor-heart"/);
   assert.equal(avatars.schmayterling.photo, "schmayterling-photo.png");
   assert.ok(files["nerdsflash.png"]);
 });

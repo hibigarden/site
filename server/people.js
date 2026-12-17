@@ -14,7 +14,7 @@ export const REPOS = [
   "hibigarden/addon-starter",
   "hibigarden/theme-starter",
 ];
-export const SPONSORS = ["nerdsflash", "stuartellis", "jadestonedev"];
+export const SPONSORS = ["stuartellis", "jadestonedev", "Hmmm-0"];
 export const TEAM = [
   { login: "schmayterling", role: "project lead, core, macOS, windows", site: "https://ryanaque.com" },
   { login: "LizAinslie", role: "linux, nix maintainer", site: "https://lizainslie.dev/" },
@@ -25,6 +25,8 @@ export const SIZES = { photo: 88, avatar: 48 };
 const MARKER = "<!--hibi:people-->";
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const AVATAR_HOST = "https://avatars.githubusercontent.com/";
+const sponsorProfiles = SPONSORS.map((login) => ({ login, contributions: 0, avatar_url: AVATAR_HOST + login }));
+const credit = ({ login, contributions }) => ({ login, contributions });
 
 /** one entry per person across every repository's list: bots dropped, counts summed, sponsors first, then by count */
 export function rankPeople(lists) {
@@ -73,8 +75,7 @@ export async function fetchPeople({ fetch = globalThis.fetch, token = process.en
       return response.json();
     }),
   );
-  const sponsors = SPONSORS.map((login) => ({ login, contributions: 0, avatar_url: AVATAR_HOST + login }));
-  const people = rankPeople([...lists, sponsors]);
+  const people = rankPeople([...lists, sponsorProfiles]);
   // ponytail: sharp is only here as an optional dependency of another package; without it avatars keep GitHub's bytes
   const sharp = resize ? await import("sharp").then((m) => m.default, () => null) : null;
   const team = new Set(TEAM.map((t) => t.login.toLowerCase()));
@@ -102,16 +103,27 @@ export async function fetchPeople({ fetch = globalThis.fetch, token = process.en
         }),
     ),
   );
-  return { people: people.map(({ login, contributions }) => ({ login, contributions })), avatars, files };
+  return { people: people.map(credit), avatars, files };
 }
 
 /** the cached copy in dir (people.json and its avatar files), or null */
 export async function readCache(dir) {
   try {
     const [info, text] = await Promise.all([stat(join(dir, "people.json")), readFile(join(dir, "people.json"), "utf8")]);
-    const { people, avatars } = JSON.parse(text);
+    const saved = JSON.parse(text);
+    const contributors = saved.people.filter(({ contributions }) => contributions > 0);
+    const people = rankPeople([contributors, sponsorProfiles]).map(credit);
+    const available = new Set(await readdir(join(dir, "avatars")));
+    const avatars = {};
     const files = {};
-    for (const name of await readdir(join(dir, "avatars"))) files[name] = await readFile(join(dir, "avatars", name));
+    for (const { login } of people) {
+      const pictures = saved.avatars[login];
+      if (!pictures) continue;
+      avatars[login] = pictures;
+      for (const name of Object.values(pictures)) {
+        if (available.has(name)) files[name] = await readFile(join(dir, "avatars", name));
+      }
+    }
     return { age: Date.now() - info.mtimeMs, data: { people, avatars, files } };
   } catch {
     return null;
